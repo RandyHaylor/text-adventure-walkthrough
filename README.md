@@ -17,7 +17,7 @@ Without it, "walk me through this" tends to get a wall of text. With it, each st
 ## Install
 
 ```bash
-git clone https://github.com/<owner>/text-adventure-walkthrough ~/.claude/skills/text-adventure-walkthrough
+git clone https://github.com/RandyHaylor/text-adventure-walkthrough ~/.claude/skills/text-adventure-walkthrough
 ```
 
 ## Use
