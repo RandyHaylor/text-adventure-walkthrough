@@ -2,27 +2,20 @@
 
 A Claude Code skill that explains complex things as an interactive, choose-your-path tour, like an old-school text adventure.
 
-Without it, "walk me through this" tends to get a wall of text. With it, each step is a few plain sentences followed by choices: go deeper, go sideways, or back up. The tour starts at the highest, simplest level and only gets detailed where you steer it.
+Ask "walk me through this" without it and you tend to get a wall of text. With it, each step is a few plain sentences followed by choices: go deeper, go sideways, or back up. The tour starts at the simplest level and only gets detailed where you steer it.
 
-## What it does
+```
+Overview > Tokens > Refresh   (Explored 7/18, 2 notes)
 
-- Starts with a one-line overview and lets you pick an area.
-- Keeps every step short: a few sentences, or one small diagram or table.
-- Ends every step with 2-4 options, always including a way back up.
-- If you say you're confused, it re-explains in simpler words before moving on.
-- Uses plain language and defines any jargon it can't avoid.
-- Checks facts with tools before stating them, and says when something isn't verified.
-- Falls back to a numbered list of options in harnesses that have no multiple-choice tool.
-- Builds a JSON topic tree first (`.walkthroughs/<topic>.json`), so tours can be resumed.
-- Marks options you've already visited with `(seen)` or `(partly seen)`, like dialogue trees in games, and shows progress (`Explored 7/18`).
-- Always offers a "Suggested next" unseen topic, so following it covers the whole tree.
-- Takes notes as you go. By default, action notes are collected and handled only when the tour ends, so the walkthrough isn't derailed; you can switch to acting on them immediately.
+Refresh tokens live 30 days and are swapped for a new access token
+whenever the old one expires (auth/tokens.py:42).
 
-## Adventure mode (opt-in)
-
-Ask for "adventure mode" and the whole work session becomes a text-adventure quest toward your real goal: files are rooms, findings are inventory, blockers are obstacles, and actions really run. See [adventure-mode.md](adventure-mode.md).
-
-The quest is split into sub-quests, each producing one deep, self-contained module: its own interface, unit tests, documentation, examples from an unrelated context, and an integration test where it plugs in.
+Where next?
+1. Suggested next: Sessions (sibling, unseen)
+2. Token storage (partly seen)
+3. (seen) Back up to Tokens
+4. Note something for later
+```
 
 ## Install
 
@@ -32,7 +25,68 @@ git clone https://github.com/RandyHaylor/text-adventure-walkthrough ~/.claude/sk
 
 ## Use
 
-Say "walk me through ...", "explain X interactively" or "give me a tour of this codebase", or type `/text-adventure-walkthrough`.
+Say "walk me through ...", "explain X interactively", "give me a tour of this codebase", or type `/text-adventure-walkthrough`.
+
+## How it works
+
+### A map first, content when you get there
+
+Before the first step, the agent writes a JSON file at `.walkthroughs/<topic>.json` in the project being explained. At first it holds only the map: each topic's title and a one-line scope, two levels deep. A topic's actual explanation is researched and written only when you visit it, so what you read is checked against the real files at that moment, not guessed in advance.
+
+The file also records where you've been, so a tour can be stopped and resumed later, even in a new session.
+
+### Short steps, real choices
+
+- Each step is 1-4 plain sentences, or one small diagram or table.
+- Every step ends with 2-4 choices, always including a way back.
+- Topics you've visited are marked `(seen)`, half-explored ones `(partly seen)`, and topics added mid-tour `(new)`, like dialogue options in a game.
+- A progress line shows how much you've covered.
+- There's always a **Suggested next** choice pointing at the nearest unseen topic. Keep picking it and you'll cover everything without planning a route.
+- If you're confused, it re-explains in simpler words before moving on.
+- Facts are checked with tools before they're stated; anything unverified is called out.
+- Works without a multiple-choice tool too: it falls back to a numbered list.
+
+### Notes without derailing the tour
+
+Anything you say during the tour is saved as a note on the topic you were on.
+
+- **Questions** are answered right away.
+- **Action requests** ("change this", "fix that doc") are, by default, saved with a one-line "Noted for later" and the tour carries on. When the tour ends, you get the list of notes grouped by topic, pick which to do and in what order, and the agent works through them.
+- You can switch to acting on notes as you go at any time.
+
+Open notes stay in the file, so a resumed tour picks them up.
+
+## Adventure mode (opt-in)
+
+Say "adventure mode" and the whole work session, not just the explanation, becomes a text-adventure quest toward your real goal. It starts by asking what you're trying to get done and what counts as finished. Then:
+
+- Files and modules are rooms, always shown with their real names and paths.
+- Findings are inventory, blockers are obstacles, and steps are objectives that unlock in order.
+- Actions really run, and anything that changes something still needs your yes first.
+- Real test output and errors are shown as they are, never softened for the story.
+- Say "drop the act" any time to switch back to plain words.
+
+### Sub-quests build reusable modules
+
+The quest is broken into sub-quests, each producing one deep, self-contained module. A sub-quest is complete only when its module:
+
+1. lives on its own, behind a small interface, with no knowledge of the main project
+2. hides real work behind that simple interface
+3. has its own unit tests
+4. is documented: purpose, interface, inputs and outputs, errors, limits
+5. has examples from an unrelated context, proving it isn't tied to this project
+6. plugs into the main work only through its interface, with an integration test there
+
+Finished modules go into your inventory as tools. For one-line changes or throwaway scripts, the agent says splitting isn't worth it.
+
+Full details are in [adventure-mode.md](adventure-mode.md).
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `SKILL.md` | The core walkthrough: tree file, steps, choices, notes, rules |
+| `adventure-mode.md` | Adventure mode and sub-quests, loaded only when asked for |
 
 ## License
 
