@@ -12,7 +12,7 @@ Explain something big by letting the user steer through it one small step at a t
 
 1. **Research the subject** with tools (files, code, docs) enough to map its main areas.
 2. **Write a tree file** at `.walkthroughs/<topic-slug>.json` in the project being explained (create the folder; scratchpad if there is no project). If the file already exists, offer to resume where the user left off, or to start fresh.
-3. **Build it lazily.** Fill in the top two levels up front. Add deeper nodes when the user reaches them. If the user goes somewhere the tree doesn't cover, add a node (`"added": true`) rather than answering off the map.
+3. **Map only, no content.** Up front, each node gets just a `title` and a one-line `scope` (what it covers, not what it says). Lay out the top two levels this way. Write a node's `summary` only when the user visits it, from fresh, verified research at that moment, and add its children then. If the user goes somewhere the tree doesn't cover, add a node (`"added": true`) rather than answering off the map.
 
 ```json
 {
@@ -26,13 +26,21 @@ Explain something big by letting the user steer through it one small step at a t
   "nodes": {
     "root": {
       "title": "Overview",
+      "scope": "The whole auth service at the highest level",
       "summary": "One or two plain sentences.",
       "children": ["tokens", "sessions", "db"],
       "seen": true
     },
+    "sessions": {
+      "title": "Sessions",
+      "scope": "How logged-in sessions are stored and expire",
+      "parent": "root",
+      "seen": false
+    },
     "tokens.refresh": {
       "title": "How refresh works",
-      "summary": "...",
+      "scope": "Renewing access tokens with a refresh token",
+      "summary": "Written when visited: what was actually explained.",
       "parent": "tokens",
       "children": [],
       "related": ["sessions.expiry"],
