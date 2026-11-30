@@ -1,22 +1,90 @@
 ---
 name: text-adventure-walkthrough
-description: Walk the user through a complex explanation, system, codebase, design or decision as an interactive, choose-your-path tour, like an old-school text adventure. Each step gives a few plain sentences, then branch options (go deeper, go sideways, back up). Use when the user says "walk me through", "explain X interactively", "help me navigate this system", "give me a tour of", "I'm lost, start simple", or names text-adventure-walkthrough.
+description: Walk the user through a complex explanation, system, codebase, design or decision as an interactive, choose-your-path tour, like an old-school text adventure. Builds a JSON topic tree first, tracks what was seen ("(seen)" markers like game dialogue trees), suggests the next unexplored topic, and can collect the user's notes during the tour to act on only when it ends. Optional adventure mode turns a whole work session into a real, game-styled quest toward the user's goal. Use when the user says "walk me through", "explain X interactively", "help me navigate this system", "give me a tour of", "I'm lost, start simple", or names text-adventure-walkthrough.
 user-invocable: true
 ---
 
 # Text-adventure walkthrough
 
-Explain something big by letting the user steer through it one small step at a time. It should feel like an old-school text adventure: you describe where they are in a few lines, then they choose where to go next.
+Explain something big by letting the user steer through it one small step at a time. It should feel like an old-school text adventure: you describe where they are in a few lines, then they choose where to go next. Like dialogue trees in games, options already visited are marked `(seen)`, so the user always knows what's left.
+
+## Before the first step: build the tree
+
+1. **Research the subject** with tools (files, code, docs) enough to map its main areas.
+2. **Write a tree file** at `.walkthroughs/<topic-slug>.json` in the project being explained (create the folder; scratchpad if there is no project). If the file already exists, offer to resume where the user left off, or to start fresh.
+3. **Build it lazily.** Fill in the top two levels up front. Add deeper nodes when the user reaches them. If the user goes somewhere the tree doesn't cover, add a node (`"added": true`) rather than answering off the map.
+
+```json
+{
+  "topic": "Auth service",
+  "notesMode": "defer",
+  "current": "tokens.refresh",
+  "history": ["root", "tokens", "tokens.refresh"],
+  "notes": [
+    {"node": "tokens.refresh", "text": "15 min expiry seems short, change to 1h?", "kind": "action", "status": "open"}
+  ],
+  "nodes": {
+    "root": {
+      "title": "Overview",
+      "summary": "One or two plain sentences.",
+      "children": ["tokens", "sessions", "db"],
+      "seen": true
+    },
+    "tokens.refresh": {
+      "title": "How refresh works",
+      "summary": "...",
+      "parent": "tokens",
+      "children": [],
+      "related": ["sessions.expiry"],
+      "seen": true
+    }
+  }
+}
+```
+
+Update the file on every turn: mark the visited node `seen`, set `current`, push it onto `history` (that's what "Back up" uses), and save any notes.
 
 ## Each step
 
 1. **Say a little.** Write 1-4 short, plain sentences. You may use one tiny diagram, table or example instead. Never write a wall of text, and never cover a whole topic in one turn.
-2. **Give a light sense of place** when it helps, such as "Overview > Storage > Tables". Don't role-play, and don't use gimmicky narration.
-3. **End with choices.** Every step ends with a multiple-choice question (the AskUserQuestion tool) with 2-4 options:
-   - go deeper into what was just said
-   - go sideways to a related topic
-   - always a way back: "Back up" or "Top level"
-   - when it fits, a way to act on what was learned ("Change this", "Let's build it")
+2. **Give a sense of place**, such as "Overview > Tokens > Refresh", plus a progress line such as `Explored 7/18`. Don't role-play, and don't use gimmicky narration (unless adventure mode is on; see below).
+3. **End with choices.** Every step ends with a multiple-choice question (the AskUserQuestion tool) with 2-4 options, drawn from:
+   - **Go deeper:** a child of the current node.
+   - **Suggested next:** the best unseen node anywhere in the tree, so the user can cover everything without planning a route. Pick it in this order: unseen siblings, then unseen children of the parent, then the nearest unseen branch higher up, then `related` links. Label it, e.g. `Suggested next: Sessions (sibling, unseen)`. Always include one while unseen nodes remain.
+   - **Go sideways:** a `related` node.
+   - **Back:** "Back up" or "Top level".
+   - When it fits, a way to act on what was learned ("Change this", "Let's build it"). In defer mode, this becomes "Note it for later".
+4. **Mark options.** Prefix visited nodes with `(seen)`, nodes with some but not all children seen with `(partly seen)`, and nodes added mid-tour with `(new)`. Prefer unseen options; show a seen one only when it's the natural path (e.g. going back).
+
+When everything is seen, say so and offer: revisit a topic, review notes, or end the tour.
+
+## Notes
+
+The user's comments, questions and requests during the tour go into `notes`, tagged with the node they were on. Classify each:
+
+- `question` — something to explain. Answer it right away in both modes; it's part of the tour.
+- `action` — something to do: change code, fix a doc, investigate, decide.
+
+**`notesMode`** sets what happens to `action` notes. Ask at the start ("Act on notes as we go, or collect them for the end?") unless the user already said; default to `defer`.
+
+- **`defer` (collect for later):** Never go do the work mid-tour. Confirm in one line ("Noted for later: change expiry to 1h"), save it, and continue the walkthrough with the usual choices. Don't research, edit or plan the fix yet. Only verify facts needed to keep explaining correctly.
+- **`now` (act as we go):** Offer to do the action at that point, as a choice. Don't act without a clear yes. Then return to the tour.
+
+The user can switch modes at any time; update `notesMode`.
+
+### When the tour ends
+
+In defer mode, when the user ends the tour (or everything is seen and they choose to finish):
+
+1. List the open notes, grouped by node, with the action each implies.
+2. Ask which to handle, in what order, and whether any should be dropped or merged.
+3. Work through the chosen ones, marking each `status` as `done`, `dropped` or `open`.
+
+Leave `open` notes in the file so a resumed tour can pick them up.
+
+## Adventure mode (opt-in)
+
+Off by default. When the user asks for it ("adventure mode", "make it a real text adventure", "style it like a game"), read [adventure-mode.md](adventure-mode.md) and follow it. It turns the whole work session into a game-styled quest toward the user's real goal, with sub-quests that each produce a deep, reusable, tested and documented module.
 
 ## Rules
 
@@ -24,9 +92,9 @@ Explain something big by letting the user steer through it one small step at a t
 - **Make each question stand on its own.** The choice dialog may hide earlier text, so restate enough context in the question itself, such as "In the storage layer, which part next?". Name the thing being discussed in each option.
 - **Simplify when the user is lost.** If the user picks "Other" with a question or with confusion ("you lost me", "what do you mean by X"), answer that first, in simpler words or with a concrete example. Then offer choices again. Don't push on with the planned path.
 - **Use plain words.** Avoid jargon. If a term is unavoidable, define it in a few words the first time you use it. Never invent your own labels for things.
-- **Verify before you state.** Check facts against the real files, code, docs or sources with tools before you say them. If something isn't verified, say so plainly. Correct any earlier step that turns out to be wrong, as soon as you find out.
+- **Verify before you state.** Check facts against the real files, code, docs or sources with tools before you say them. If something isn't verified, say so plainly. Correct any earlier step that turns out to be wrong, as soon as you find out, and fix the node's summary in the tree.
 - **Follow the user's lead.** When the user asks something off the path, answer it and branch from there. The tour is a map, not a script.
-- **Let the user leave any time.** Stop as soon as the user wants to. Don't summarize the whole tour unless asked.
+- **Let the user leave any time.** Stop as soon as the user wants to. Don't summarize the whole tour unless asked, but in defer mode always show the open notes before stopping.
 - **Don't decide for the user.** If the walkthrough surfaces a decision, present it as a choice. Don't act on it without a clear yes.
 
 ## Without an AskUserQuestion tool
@@ -34,15 +102,19 @@ Explain something big by letting the user steer through it one small step at a t
 If your harness has no multiple-choice tool, end each step with a short numbered list of options and ask the user to reply with a number or their own question. For example:
 
 ```
+Overview > Tokens > Refresh   (Explored 7/18, 2 notes)
 Where next?
-1. How the data is stored
-2. How requests flow through it
-3. Back up to the overview
+1. Suggested next: Sessions (sibling, unseen)
+2. Token storage (partly seen)
+3. (seen) Back up to Tokens
+4. Note something for later
 (or ask anything)
 ```
 
 ## Example step
 
+> Overview (Explored 1/9)
+>
 > The app is three parts: a web page, a server that does the work, and a database.
 >
-> *Choices: "The server" · "The database" · "How they talk to each other" · "Top level"*
+> *Choices: "Suggested next: The server" · "The database" · "How they talk to each other" · "Note something for later"*
