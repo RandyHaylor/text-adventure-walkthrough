@@ -10,7 +10,7 @@ Explain something big by letting the user steer through it one small step at a t
 
 ## Start menu
 
-Whenever this skill starts, show this canned menu first, as one AskUserQuestion call (or the numbered fallback). Leave out any question the user's request already answered, e.g. "walk me through the billing code" already gives mode and topic. If a tree file for the topic already exists, add "Resume where you left off" as the first option of question 1.
+Whenever this skill starts, show this canned menu first, as one AskUserQuestion call (or the numbered fallback). Leave out any question the user's request already answered, e.g. "walk me through the billing code" already gives mode and topic. If a saved tree file already exists, first ask one separate question, "Resume <topic> where you left off, or start something new?", and show the menu only if they start new. (The dialog allows at most 4 options per question.)
 
 **1. "How should we run this?"** (header: `Mode`)
 - **Walkthrough (Recommended)** — an interactive tour of a topic, system or codebase

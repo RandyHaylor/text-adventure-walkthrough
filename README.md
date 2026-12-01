@@ -27,11 +27,11 @@ git clone https://github.com/RandyHaylor/text-adventure-walkthrough ~/.claude/sk
 
 Say "walk me through ...", "explain X interactively", "give me a tour of this codebase", or type `/text-adventure-walkthrough`.
 
-It opens with a short start menu (skipping anything your request already answered):
+If you have a saved tour, it first asks whether to resume it. Otherwise it opens with a short start menu, skipping anything your request already answered:
 
 | Question | Options |
 |---|---|
-| Mode | Walkthrough (default) · Session, plain · Session, adventure · Adventure quest · Resume (if a saved tour exists) |
+| Mode | Walkthrough (default) · Session, plain · Session, adventure · Adventure quest |
 | Notes | Collect for the end (default) · Act as we go |
 | Density | Short + microspeak (default) · Plain sentences only · Very dense |
 | Topic | A few likely topics from context, a whole-project overview, or type your own |
