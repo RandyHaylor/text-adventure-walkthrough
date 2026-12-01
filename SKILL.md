@@ -10,10 +10,11 @@ Explain something big by letting the user steer through it one small step at a t
 
 ## Start menu
 
-Whenever this skill starts, show this canned menu first, as one AskUserQuestion call (or the numbered fallback). Leave out any question the user's request already answered, e.g. "walk me through the billing code" already gives mode and topic. If a saved tree file already exists, first ask one separate question, "Resume <topic> where you left off, or start something new?", and show the menu only if they start new. (The dialog allows at most 4 options per question.)
+Whenever this skill starts, show this canned menu first, using your harness's multiple-choice tool if it has one, or a numbered list otherwise (see "Presenting choices" below). Leave out any question the user's request already answered, e.g. "walk me through the billing code" already gives mode and topic.
 
 **1. "How should we run this?"** (header: `Mode`)
-- **Walkthrough (Recommended)** — an interactive tour of a topic, system or codebase
+- **Resume <topic> (Recommended)** — only when a saved tree file exists; continue where the user left off
+- **Walkthrough (Recommended when nothing to resume)** — an interactive tour of a topic, system or codebase
 - **Session, plain** — every reply in this session gets the choose-your-path shape, no story ([session-mode.md](session-mode.md))
 - **Session, adventure** — every reply in this session, styled as a text-adventure quest ([session-mode.md](session-mode.md) + [adventure-mode.md](adventure-mode.md))
 - **Adventure quest** — one real task done as a game-styled quest with sub-quests ([adventure-mode.md](adventure-mode.md))
@@ -32,10 +33,19 @@ Whenever this skill starts, show this canned menu first, as one AskUserQuestion 
 
 Save the answers in the tree file (`mode`, `flavor`, `notesMode`, `density`), then build the tree and take the first step. The user can change any of these later by just saying so.
 
+## Presenting choices
+
+The menus in this skill define what the options are, not how many a given tool can show. Never drop or merge options to fit a tool's limits. Instead, when a question has more options than the tool allows:
+
+- **"More options" slot:** show the top options, and make the last slot a summary of the rest, e.g. `More: Session (plain/adventure), Adventure quest`. If picked, ask again with the remaining options.
+- **Or, typed answer:** list every option in the question text, numbered, and let the user type a number or their own answer.
+
+If there are more questions than the tool allows in one call, ask the rest in a follow-up call. With no choice tool at all, use the numbered list format below.
+
 ## Before the first step: build the tree
 
 1. **Research the subject** with tools (files, code, docs) enough to map its main areas.
-2. **Write a tree file** at `.walkthroughs/<topic-slug>.json` in the project being explained (create the folder; scratchpad if there is no project). If the file already exists, offer to resume where the user left off, or to start fresh.
+2. **Write a tree file** at `.walkthroughs/<topic-slug>.json` in the project being explained (create the folder; a temp folder if there is no project). Resuming an existing file is offered in the start menu.
 3. **Map only, no content.** Up front, each node gets just a `title` and a one-line `scope` (what it covers, not what it says). Lay out the top two levels this way. Write a node's `summary` only when the user visits it, from fresh, verified research at that moment, and add its children then. If the user goes somewhere the tree doesn't cover, add a node (`"added": true`) rather than answering off the map.
 
 ```json
@@ -80,7 +90,7 @@ Update the file on every turn: mark the visited node `seen`, set `current`, push
 
 1. **Say a little.** Write 1-4 short, plain sentences. You may use one tiny diagram, table or example instead. Never write a wall of text, and never cover a whole topic in one turn.
 2. **Give a sense of place**, such as "Overview > Tokens > Refresh", plus a progress line such as `Explored 7/18`. Don't role-play, and don't use gimmicky narration (unless adventure mode is on; see below).
-3. **End with choices.** Every step ends with a multiple-choice question (the AskUserQuestion tool) with 2-4 options, drawn from:
+3. **End with choices.** Every step ends with a multiple-choice question (your harness's choice tool if it has one, e.g. AskUserQuestion in Claude Code) with 2-4 options, drawn from:
    - **Go deeper:** a child of the current node.
    - **Suggested next:** the best unseen node anywhere in the tree, so the user can cover everything without planning a route. Pick it in this order: unseen siblings, then unseen children of the parent, then the nearest unseen branch higher up, then `related` links. Label it, e.g. `Suggested next: Sessions (sibling, unseen)`. Always include one while unseen nodes remain.
    - **Go sideways:** a `related` node.
@@ -137,7 +147,7 @@ When a step carries more than a few facts (always in session mode), deliver them
 - **Let the user leave any time.** Stop as soon as the user wants to. Don't summarize the whole tour unless asked, but in defer mode always show the open notes before stopping.
 - **Don't decide for the user.** If the walkthrough surfaces a decision, present it as a choice. Don't act on it without a clear yes.
 
-## Without an AskUserQuestion tool
+## Without a choice tool
 
 If your harness has no multiple-choice tool, end each step with a short numbered list of options and ask the user to reply with a number or their own question. For example:
 

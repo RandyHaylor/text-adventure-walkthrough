@@ -14,7 +14,7 @@ Switch flavors, or turn session mode off, whenever the user says so. Save the st
 1. **Place line.** Where the work is, plus progress. `Auth fix > Find expiry > tokens.py   (2/3 objectives, 1 note)`
 2. **Lead.** 1-2 plain sentences: the bottom line of this turn. What happened, biggest blocker, anything the user must act on. In `adventure`, this is the short narration, still carrying the real news.
 3. **Dense body in microspeak** (see [microspeak.md](microspeak.md)): results, evidence, file paths, numbers, test output, open work. Every fact kept, no filler.
-4. **Choices.** 2-4 real next steps (AskUserQuestion, or a numbered list), with the walkthrough's markers: `Suggested next`, `(seen)`, `(partly seen)`, `(new)`, a way back, and "Note for later" when notes are deferred.
+4. **Choices.** 2-4 real next steps (the harness's choice tool, or a numbered list; see "Presenting choices" in SKILL.md), with the walkthrough's markers: `Suggested next`, `(seen)`, `(partly seen)`, `(new)`, a way back, and "Note for later" when notes are deferred.
 
 Short replies stay short: a one-line answer still gets a place line and choices, but no forced body.
 
