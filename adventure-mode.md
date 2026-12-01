@@ -4,7 +4,7 @@ Part of the text-adventure-walkthrough skill (see SKILL.md for the tree file, `(
 
 ## Find the goal first
 
-Before any story, ask what the user is trying to get done ("ship the refresh-token fix", "understand the billing system well enough to change it", "decide between Postgres and SQLite"). One or two questions at most. Save it in the tree file:
+Before any story, you need the user's goal ("ship the refresh-token fix", "understand the billing system well enough to change it", "decide between Postgres and SQLite"). Take it from the start menu's topic question; ask only for what's still missing, usually the win condition (`done_when`), in one question. Save it in the tree file:
 
 ```json
 "mode": "adventure",
@@ -59,6 +59,8 @@ You take: auth/tokens.py:42 (ACCESS_TTL)
 
 Big quests are won by finishing small, self-contained sub-quests. Each sub-quest produces one **deep module**: a piece with a small, simple interface hiding a lot of real work, that stands on its own and could be reused elsewhere. The game structure and the code structure match: one sub-quest, one module, one set of tests, one doc.
 
+**When not to split:** a one-line change, a throwaway script, or a quest that isn't code. Say so and offer to skip sub-quests. Don't build ceremony for its own sake. When you do split, the checklist below is strict.
+
 **Identify them.** After the goal is set (and again whenever a new piece of work appears), break the quest into sub-quests. A good one:
 - has one clear job, stated in a sentence with no "and"
 - has an interface you can describe without mentioning the main quest (`parse_duration("15m") -> 900`, not "the thing that fixes auth expiry")
@@ -97,9 +99,6 @@ Report each item honestly. An unchecked item keeps the sub-quest open; don't mar
 ```
 
 Main objectives list the sub-quests they need (`unlocks`) and stay locked until those are done. Finished modules go into the inventory as tools ("You now carry: `parse_duration`"), and the suggested next choice favors sub-quests that unlock the most.
-
-When modularity costs more than it's worth (a one-line change, a throwaway script), say so and offer to skip the split. Don't build ceremony for its own sake.
-
 ## Escape hatch
 
-If the user is confused, frustrated, or asks to "drop the act", answer in plain words right away. They can switch modes any time; update `mode` in the file. Never let the style slow down urgent or risky work.
+If the user is confused, frustrated, or asks to "drop the act", answer in plain words right away. They can switch modes any time; update `mode` in the file (`walkthrough` | `session` | `adventure`, see the schema in SKILL.md). Never let the style slow down urgent or risky work.

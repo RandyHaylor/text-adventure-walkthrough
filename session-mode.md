@@ -7,13 +7,21 @@ Two flavors, picked by the user (default `plain`):
 - **`plain`** — the walkthrough's style: a place line, dense content, choices. No story.
 - **`adventure`** — the same, styled as a text adventure, following [adventure-mode.md](adventure-mode.md) (quest, rooms, inventory, sub-quests).
 
-Switch flavors, or turn session mode off, whenever the user says so. Save the state in the tree file as `"mode": "session"`, `"flavor": "plain" | "adventure"`.
+Switch flavors, or turn session mode off, whenever the user says so. Save the state in the tree file as `"mode": "session"`, `"flavor": "plain" | "adventure"` (schema in SKILL.md).
+
+## Autopilot
+
+Choices on every turn would break long, multi-step work (edit-test loops, refactors, investigations). So among the choices, offer **"Autopilot: keep going until a decision or blocker"** whenever the next several steps are clear. On autopilot:
+
+- Work without stopping for choices. Send a one-line place + progress update per meaningful step if the harness shows progress.
+- Stop and return to the full reply shape at: a real decision the user should make, a blocker or unexpected failure, any change that needs a yes (anything outside the user's standing permissions), the objective being done, or the user interrupting.
+- On stopping, summarize what was done in microspeak, then choices as usual.
 
 ## Every reply
 
 1. **Place line.** Where the work is, plus progress. `Auth fix > Find expiry > tokens.py   (2/3 objectives, 1 note)`
 2. **Lead.** 1-2 plain sentences: the bottom line of this turn. What happened, biggest blocker, anything the user must act on. In `adventure`, this is the short narration, still carrying the real news.
-3. **Dense body in microspeak** (see [microspeak.md](microspeak.md)): results, evidence, file paths, numbers, test output, open work. Every fact kept, no filler.
+3. **Dense body in microspeak** (see [microspeak-core.md](microspeak-core.md); full [microspeak.md](microspeak.md) at density `dense`): results, evidence, file paths, numbers, test output, open work. Every fact kept, no filler.
 4. **Choices.** 2-4 real next steps (the harness's choice tool, or a numbered list; see "Presenting choices" in SKILL.md), with the walkthrough's markers: `Suggested next`, `(seen)`, `(partly seen)`, `(new)`, a way back, and "Note for later" when notes are deferred.
 
 Short replies stay short: a one-line answer still gets a place line and choices, but no forced body.
@@ -22,7 +30,7 @@ Short replies stay short: a one-line answer still gets a place line and choices,
 
 The session's work is the tree. Nodes are work areas and tasks instead of explanation topics:
 
-- Start by finding the goal (as in adventure-mode.md), then map the top levels: titles and scopes only.
+- Start from the goal given in the start menu's topic question (ask only if it's missing), then map the top levels: titles and scopes only.
 - Add nodes as work reveals them. Mark nodes `seen` when visited and `done` when finished.
 - `Suggested next` points at the step that moves the goal forward most, then at unseen areas.
 - Notes work as in SKILL.md: questions answered now, action notes deferred or done now per `notesMode`.
@@ -31,7 +39,7 @@ The session's work is the tree. Nodes are work areas and tasks instead of explan
 
 Session mode still recognizes when a turn is really an explanation, a large answer, or a lot of information at once: "how does X work", a code review, research results, a design comparison, a long status report. Don't dump it in one reply. Instead:
 
-1. Build a sub-tree for it, exactly as in SKILL.md: titles and scopes only up front, content written when visited. Save it as its own file (`.walkthroughs/<session>--<subject>.json`) and link it from the work node it belongs to (`"subtree": "<file>"`).
+1. Build a sub-tree for it, exactly as in SKILL.md: titles and scopes only up front, content written when visited. Save it as its own file, `.walkthroughs/<main-tree-slug>--<subject-slug>.json` (e.g. `auth-fix--token-design.json`), and link it from the work node it belongs to (`"subtree": "auth-fix--token-design.json"`).
 2. Give the top-level summary in microspeak, then choices into the sub-tree, with `(seen)` markers and `Suggested next`.
 3. Include a way back to the work ("Back to: <current objective>"), so exploring never loses the thread.
 

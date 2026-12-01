@@ -10,7 +10,7 @@ Explain something big by letting the user steer through it one small step at a t
 
 ## Start menu
 
-Whenever this skill starts, show this canned menu first, using your harness's multiple-choice tool if it has one, or a numbered list otherwise (see "Presenting choices" below). Leave out any question the user's request already answered, e.g. "walk me through the billing code" already gives mode and topic.
+Show this canned menu when the skill starts open-ended (invoked by name, or with no clear topic), using your harness's multiple-choice tool if it has one, or a numbered list otherwise (see "Presenting choices" below). If the request already names a topic ("walk me through the billing code"), skip the menu: use the defaults, start the first step, and mention in one line that mode, notes and density can be changed any time. Otherwise leave out only the questions already answered.
 
 **1. "How should we run this?"** (header: `Mode`)
 - **Resume <topic> (Recommended)** — only when a saved tree file exists; continue where the user left off
@@ -24,14 +24,14 @@ Whenever this skill starts, show this canned menu first, using your harness's mu
 - **Act as we go** — offer to do each one right away
 
 **3. "How dense should each step be?"** (header: `Density`)
-- **Short + microspeak (Recommended)** — a sentence or two, then compact nested detail ([microspeak.md](microspeak.md))
-- **Plain sentences only** — 1-4 short sentences, no nested lists
-- **Very dense** — mostly microspeak, minimal prose
+- **Short + microspeak (Recommended)** — a sentence or two, then compact nested detail (`short`)
+- **Plain sentences only** — 1-4 short sentences, no nested lists (`plain`)
+- **Very dense** — mostly microspeak, minimal prose (`dense`)
 
 **4. "What's the topic or goal?"** (header: `Topic`)
 - Offer 2-3 likely topics from context (the current repo, recent files, what the user just mentioned), plus "Whole project overview". The user can type their own via Other.
 
-Save the answers in the tree file (`mode`, `flavor`, `notesMode`, `density`), then build the tree and take the first step. The user can change any of these later by just saying so.
+Save the answers in the tree file (see the schema below), then build the tree and take the first step. The user can change any of these later by just saying so. Later steps never re-ask what the menu answered.
 
 ## Presenting choices
 
@@ -45,13 +45,20 @@ If there are more questions than the tool allows in one call, ask the rest in a 
 ## Before the first step: build the tree
 
 1. **Research the subject** with tools (files, code, docs) enough to map its main areas.
-2. **Write a tree file** at `.walkthroughs/<topic-slug>.json` in the project being explained (create the folder; a temp folder if there is no project). Resuming an existing file is offered in the start menu.
+2. **Write a tree file** at `.walkthroughs/<topic-slug>.json` in the project being explained (a temp folder if there is no project). When creating `.walkthroughs/` in a git repo, offer once to add it to `.gitignore`. Resuming an existing file is offered in the start menu.
 3. **Map only, no content.** Up front, each node gets just a `title` and a one-line `scope` (what it covers, not what it says). Lay out the top two levels this way. Write a node's `summary` only when the user visits it, from fresh, verified research at that moment, and add its children then. If the user goes somewhere the tree doesn't cover, add a node (`"added": true`) rather than answering off the map.
+
+### Schema
+
+A complete file (every field shown; adventure and session fields appear only in those modes):
 
 ```json
 {
   "topic": "Auth service",
+  "mode": "walkthrough",
+  "flavor": null,
   "notesMode": "defer",
+  "density": "short",
   "current": "tokens.refresh",
   "history": ["root", "tokens", "tokens.refresh"],
   "notes": [
@@ -61,15 +68,18 @@ If there are more questions than the tool allows in one call, ask the rest in a 
     "root": {
       "title": "Overview",
       "scope": "The whole auth service at the highest level",
-      "summary": "One or two plain sentences.",
+      "summary": "Three parts: token issuing, sessions, and the user database.",
+      "parent": null,
       "children": ["tokens", "sessions", "db"],
       "seen": true
     },
-    "sessions": {
-      "title": "Sessions",
-      "scope": "How logged-in sessions are stored and expire",
+    "tokens": {
+      "title": "Tokens",
+      "scope": "How access and refresh tokens are issued and renewed",
+      "summary": "Short-lived access tokens, renewed with a long-lived refresh token.",
       "parent": "root",
-      "seen": false
+      "children": ["tokens.refresh"],
+      "seen": true
     },
     "tokens.refresh": {
       "title": "How refresh works",
@@ -77,24 +87,37 @@ If there are more questions than the tool allows in one call, ask the rest in a 
       "summary": "Written when visited: what was actually explained.",
       "parent": "tokens",
       "children": [],
-      "related": ["sessions.expiry"],
+      "related": ["sessions"],
       "seen": true
-    }
+    },
+    "sessions": {"title": "Sessions", "scope": "How logged-in sessions are stored and expire", "parent": "root", "seen": false},
+    "db": {"title": "User database", "scope": "Where users and credentials are stored", "parent": "root", "seen": false}
   }
 }
 ```
 
-Update the file on every turn: mark the visited node `seen`, set `current`, push it onto `history` (that's what "Back up" uses), and save any notes.
+Field rules:
+- **Node ids** are dotted paths from the root, without the `root.` prefix: `tokens`, `tokens.refresh`. The top node is `root`. Every id named in `children`, `related`, `current`, `history` or a note must exist in `nodes`.
+- **`mode`**: `walkthrough` | `session` | `adventure`. **`flavor`**: `plain` | `adventure` in session mode, otherwise `null`. **`notesMode`**: `defer` | `now`. **`density`**: `short` | `plain` | `dense`.
+- **Node flags**: `seen` (visited); `done` (session/adventure work finished); `added` (created mid-tour); `subtree` (file name of a linked sub-tree, see session-mode.md).
+- **Note `kind`**: `question` | `action`. **Note `status`**: `open` | `done` | `dropped`.
+- Optional blocks, defined in their own files: `quest` and `subquests` (adventure-mode.md).
+
+**Writing it:** update the file when the user moves to a different node, adds a note, or a setting changes, not on every message. On a move: mark the node `seen`, set `current`, push it onto `history`.
 
 ## Each step
 
-1. **Say a little.** Write 1-4 short, plain sentences. You may use one tiny diagram, table or example instead. Never write a wall of text, and never cover a whole topic in one turn.
-2. **Give a sense of place**, such as "Overview > Tokens > Refresh", plus a progress line such as `Explored 7/18`. Don't role-play, and don't use gimmicky narration (unless adventure mode is on; see below).
-3. **End with choices.** Every step ends with a multiple-choice question (your harness's choice tool if it has one, e.g. AskUserQuestion in Claude Code) with 2-4 options, drawn from:
+1. **Say a little,** sized by `density`:
+   - `plain`: 1-4 short sentences, no nested lists.
+   - `short` (default): 1-2 sentences, then a few lines of microspeak if there are facts to carry.
+   - `dense`: a one-sentence lead, then mostly microspeak.
+   You may use one tiny diagram, table or example instead. Never write a wall of text, and never cover a whole topic in one turn.
+2. **Give a sense of place**, such as "Overview > Tokens > Refresh", plus progress as `(7 seen / 18 mapped)`. The tree grows as you go, so this counts what's mapped so far, not a fixed total. Don't role-play, and don't use gimmicky narration (unless adventure mode is on; see below).
+3. **End with choices.** Every step ends with a multiple-choice question (your harness's choice tool if it has one, otherwise a numbered list) with 2-4 options, drawn from:
    - **Go deeper:** a child of the current node.
    - **Suggested next:** the best unseen node anywhere in the tree, so the user can cover everything without planning a route. Pick it in this order: unseen siblings, then unseen children of the parent, then the nearest unseen branch higher up, then `related` links. Label it, e.g. `Suggested next: Sessions (sibling, unseen)`. Always include one while unseen nodes remain.
    - **Go sideways:** a `related` node.
-   - **Back:** "Back up" or "Top level".
+   - **Back:** "Back up" goes to the current node's parent. "Previous" returns to the last node in `history` (which may be elsewhere, after a sideways jump). "Top level" goes to `root`.
    - When it fits, a way to act on what was learned ("Change this", "Let's build it"). In defer mode, this becomes "Note it for later".
 4. **Mark options.** Prefix visited nodes with `(seen)`, nodes with some but not all children seen with `(partly seen)`, and nodes added mid-tour with `(new)`. Prefer unseen options; show a seen one only when it's the natural path (e.g. going back).
 
@@ -107,7 +130,7 @@ The user's comments, questions and requests during the tour go into `notes`, tag
 - `question` — something to explain. Answer it right away in both modes; it's part of the tour.
 - `action` — something to do: change code, fix a doc, investigate, decide.
 
-**`notesMode`** sets what happens to `action` notes. Ask at the start ("Act on notes as we go, or collect them for the end?") unless the user already said; default to `defer`.
+**`notesMode`** sets what happens to `action` notes. It comes from the start menu; if the menu was skipped, default to `defer` and don't ask again.
 
 - **`defer` (collect for later):** Never go do the work mid-tour. Confirm in one line ("Noted for later: change expiry to 1h"), save it, and continue the walkthrough with the usual choices. Don't research, edit or plan the fix yet. Only verify facts needed to keep explaining correctly.
 - **`now` (act as we go):** Offer to do the action at that point, as a choice. Don't act without a clear yes. Then return to the tour.
@@ -122,7 +145,7 @@ In defer mode, when the user ends the tour (or everything is seen and they choos
 2. Ask which to handle, in what order, and whether any should be dropped or merged.
 3. Work through the chosen ones, marking each `status` as `done`, `dropped` or `open`.
 
-Leave `open` notes in the file so a resumed tour can pick them up.
+Leave `open` notes in the file so a resumed tour can pick them up. If no open notes remain, offer to delete the tree file (and `.walkthroughs/` if it's now empty).
 
 ## Adventure mode (opt-in)
 
@@ -134,7 +157,7 @@ Off by default. When the user asks for it ("session mode", "run everything like 
 
 ## Dense content: microspeak
 
-When a step carries more than a few facts (always in session mode), deliver them in microspeak, following [microspeak.md](microspeak.md): nested fragments, outcomes at the top, every fact kept, no filler. A sentence or two of plain text, or adventure narration, can lead in.
+At density `short` (and in session mode), facts come in microspeak following [microspeak-core.md](microspeak-core.md), a ~40-line summary: nested fragments, outcomes at the top, every fact kept, no filler. At density `dense`, load the complete rules and examples in [microspeak.md](microspeak.md). At `plain`, don't load either. A sentence or two of plain text, or adventure narration, can lead in.
 
 ## Rules
 
@@ -152,7 +175,7 @@ When a step carries more than a few facts (always in session mode), deliver them
 If your harness has no multiple-choice tool, end each step with a short numbered list of options and ask the user to reply with a number or their own question. For example:
 
 ```
-Overview > Tokens > Refresh   (Explored 7/18, 2 notes)
+Overview > Tokens > Refresh   (7 seen / 18 mapped, 2 notes)
 Where next?
 1. Suggested next: Sessions (sibling, unseen)
 2. Token storage (partly seen)
@@ -163,8 +186,14 @@ Where next?
 
 ## Example step
 
-> Overview (Explored 1/9)
->
-> The app is three parts: a web page, a server that does the work, and a database.
->
-> *Choices: "Suggested next: The server" · "The database" · "How they talk to each other" · "Note something for later"*
+```
+Overview   (1 seen / 4 mapped)
+
+The app is three parts: a web page, a server that does the work, and a database.
+
+Where next?
+1. Suggested next: The server (unseen)
+2. The database (unseen)
+3. How they talk to each other (unseen)
+4. Note something for later
+```

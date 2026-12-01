@@ -1,11 +1,11 @@
 # text-adventure-walkthrough
 
-A Claude Code skill that explains complex things as an interactive, choose-your-path tour, like an old-school text adventure.
+An AI agent skill that explains complex things as an interactive, choose-your-path tour, like an old-school text adventure. It's plain Markdown instructions, so it works with any agent that can read files; it uses a multiple-choice tool when the agent has one, and a numbered list when it doesn't.
 
 Ask "walk me through this" without it and you tend to get a wall of text. With it, each step is a few plain sentences followed by choices: go deeper, go sideways, or back up. The tour starts at the simplest level and only gets detailed where you steer it.
 
 ```
-Overview > Tokens > Refresh   (Explored 7/18, 2 notes)
+Overview > Tokens > Refresh   (7 seen / 18 mapped, 2 notes)
 
 Refresh tokens live 30 days and are swapped for a new access token
 whenever the old one expires (auth/tokens.py:42).
@@ -19,15 +19,19 @@ Where next?
 
 ## Install
 
+Claude Code:
+
 ```bash
 git clone https://github.com/RandyHaylor/text-adventure-walkthrough ~/.claude/skills/text-adventure-walkthrough
 ```
 
+Other agents: clone it into the folder your agent loads skills or instructions from, or just point the agent at `SKILL.md` ("read SKILL.md from this repo and follow it").
+
 ## Use
 
-Say "walk me through ...", "explain X interactively", "give me a tour of this codebase", or type `/text-adventure-walkthrough`.
+Say "walk me through ...", "explain X interactively", "give me a tour of this codebase", or invoke the skill by name (`/text-adventure-walkthrough` in Claude Code).
 
-It opens with a short start menu, skipping anything your request already answered:
+If your request already names a topic, it starts right away with the defaults. If not, it opens with a short start menu:
 
 | Question | Options |
 |---|---|
@@ -35,6 +39,17 @@ It opens with a short start menu, skipping anything your request already answere
 | Notes | Collect for the end (default) · Act as we go |
 | Density | Short + microspeak (default) · Plain sentences only · Very dense |
 | Topic | A few likely topics from context, a whole-project overview, or type your own |
+
+You can change any of these later just by saying so.
+
+### When not to use it
+
+- Small questions with short answers: just ask normally.
+- Long autonomous runs where you don't want to steer: use session mode's autopilot, or don't use the skill.
+
+### Files it writes
+
+It saves tour progress to `.walkthroughs/` in the project you're exploring. It offers to add that folder to `.gitignore`, and to delete a finished tour's file once no notes are left open.
 
 ## How it works
 
@@ -46,10 +61,11 @@ The file also records where you've been, so a tour can be stopped and resumed la
 
 ### Short steps, real choices
 
-- Each step is 1-4 plain sentences, or one small diagram or table.
+- Each step is short: 1-4 plain sentences, or a sentence or two plus compact detail, depending on the density you picked.
 - Every step ends with 2-4 choices, always including a way back.
 - Topics you've visited are marked `(seen)`, half-explored ones `(partly seen)`, and topics added mid-tour `(new)`, like dialogue options in a game.
-- A progress line shows how much you've covered.
+- A progress line shows how much you've covered, as topics seen out of topics mapped so far (the map grows as you explore).
+- "Back up" goes to the parent topic, "Previous" to where you just were, "Top level" to the start.
 - There's always a **Suggested next** choice pointing at the nearest unseen topic. Keep picking it and you'll cover everything without planning a route.
 - If you're confused, it re-explains in simpler words before moving on.
 - Facts are checked with tools before they're stated; anything unverified is called out.
@@ -86,13 +102,16 @@ The quest is broken into sub-quests, each producing one deep, self-contained mod
 5. has examples from an unrelated context, proving it isn't tied to this project
 6. plugs into the main work only through its interface, with an integration test there
 
-Finished modules go into your inventory as tools. For one-line changes or throwaway scripts, the agent says splitting isn't worth it.
+Finished modules go into your inventory as tools. For one-line changes, throwaway scripts or non-code quests, the agent says splitting isn't worth it; when it does split, all six checks are required.
 
 Full details are in [adventure-mode.md](adventure-mode.md).
 
 ## Session mode (opt-in)
 
 Say "session mode" and every reply in the session takes this shape, not just explanations: coding, debugging, reviews, research. Each reply has a place line with progress, a 1-2 sentence lead, a dense body, and 2-4 real next steps as choices. The session's work becomes the tree, so `(seen)` markers, suggested next, and notes all apply. You can still type any request freely.
+
+- **Autopilot:** when the next steps are clear, pick "Autopilot" and the agent keeps working without menus until it hits a decision, a blocker, a change that needs your yes, or the objective is done.
+- **Big answers become trees:** explanations, reviews and research results get their own small tree to explore, with a way back to the work.
 
 Two flavors:
 
@@ -123,7 +142,7 @@ Full details are in [session-mode.md](session-mode.md).
 
 ## Dense, lossless content: microspeak
 
-When a step carries more than a few facts, and always in session mode, the facts come in microspeak: nested fragments with outcomes at the top and evidence underneath, every qualifier, number and "NOT" kept, no filler. A little plain text or narration can lead in. The complete microspeak rules and worked examples are included in this repo at [microspeak.md](microspeak.md), so nothing else needs installing.
+When a step carries more than a few facts, and always in session mode, the facts come in microspeak: nested fragments with outcomes at the top and evidence underneath, every qualifier, number and "NOT" kept, no filler. A little plain text or narration can lead in. A ~40-line summary, [microspeak-core.md](microspeak-core.md), is loaded by default. The complete microspeak rules and worked examples are included at [microspeak.md](microspeak.md) and loaded only for "Very dense", so nothing else needs installing.
 
 ## Files
 
@@ -132,7 +151,8 @@ When a step carries more than a few facts, and always in session mode, the facts
 | `SKILL.md` | The core walkthrough: tree file, steps, choices, notes, rules |
 | `adventure-mode.md` | Adventure mode and sub-quests, loaded only when asked for |
 | `session-mode.md` | Session mode: every reply choose-your-path, plain or adventure flavor |
-| `microspeak.md` | The built-in dense format for step content |
+| `microspeak-core.md` | Short summary of the dense format, loaded by default |
+| `microspeak.md` | The complete microspeak skill, loaded only for "Very dense" |
 
 ## License
 
