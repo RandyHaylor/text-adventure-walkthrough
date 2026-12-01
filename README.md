@@ -123,7 +123,7 @@ Full details are in [session-mode.md](session-mode.md).
 
 ## Dense, lossless content: microspeak
 
-When a step carries more than a few facts, and always in session mode, the facts come in microspeak: nested fragments with outcomes at the top and evidence underneath, every qualifier, number and "NOT" kept, no filler. A little plain text or narration can lead in. The rules are built in at [microspeak.md](microspeak.md), condensed from the standalone microspeak skill, whose fuller rules take over if it's installed.
+When a step carries more than a few facts, and always in session mode, the facts come in microspeak: nested fragments with outcomes at the top and evidence underneath, every qualifier, number and "NOT" kept, no filler. A little plain text or narration can lead in. The complete microspeak rules and worked examples are included in this repo at [microspeak.md](microspeak.md), so nothing else needs installing.
 
 ## Files
 

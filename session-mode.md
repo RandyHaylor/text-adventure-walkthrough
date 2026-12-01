@@ -27,6 +27,16 @@ The session's work is the tree. Nodes are work areas and tasks instead of explan
 - `Suggested next` points at the step that moves the goal forward most, then at unseen areas.
 - Notes work as in SKILL.md: questions answered now, action notes deferred or done now per `notesMode`.
 
+## Explanations and big answers get their own tree
+
+Session mode still recognizes when a turn is really an explanation, a large answer, or a lot of information at once: "how does X work", a code review, research results, a design comparison, a long status report. Don't dump it in one reply. Instead:
+
+1. Build a sub-tree for it, exactly as in SKILL.md: titles and scopes only up front, content written when visited. Save it as its own file (`.walkthroughs/<session>--<subject>.json`) and link it from the work node it belongs to (`"subtree": "<file>"`).
+2. Give the top-level summary in microspeak, then choices into the sub-tree, with `(seen)` markers and `Suggested next`.
+3. Include a way back to the work ("Back to: <current objective>"), so exploring never loses the thread.
+
+Rule of thumb: if a reply would need more than about 3 headers or a screenful of microspeak, it's a tree, not a reply.
+
 ## Still real
 
 - Everything outside the format stays as it is normally: verify before stating, show real tool output, get a clear yes before changes, follow the user's own instructions.
