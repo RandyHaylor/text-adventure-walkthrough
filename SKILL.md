@@ -8,6 +8,30 @@ user-invocable: true
 
 Explain something big by letting the user steer through it one small step at a time. It should feel like an old-school text adventure: you describe where they are in a few lines, then they choose where to go next. Like dialogue trees in games, options already visited are marked `(seen)`, so the user always knows what's left.
 
+## Start menu
+
+Whenever this skill starts, show this canned menu first, as one AskUserQuestion call (or the numbered fallback). Leave out any question the user's request already answered, e.g. "walk me through the billing code" already gives mode and topic. If a tree file for the topic already exists, add "Resume where you left off" as the first option of question 1.
+
+**1. "How should we run this?"** (header: `Mode`)
+- **Walkthrough (Recommended)** — an interactive tour of a topic, system or codebase
+- **Session, plain** — every reply in this session gets the choose-your-path shape, no story ([session-mode.md](session-mode.md))
+- **Session, adventure** — every reply in this session, styled as a text-adventure quest ([session-mode.md](session-mode.md) + [adventure-mode.md](adventure-mode.md))
+- **Adventure quest** — one real task done as a game-styled quest with sub-quests ([adventure-mode.md](adventure-mode.md))
+
+**2. "When you leave notes asking for changes, when should I act on them?"** (header: `Notes`)
+- **Collect for the end (Recommended)** — one-line "Noted for later", handled when we finish
+- **Act as we go** — offer to do each one right away
+
+**3. "How dense should each step be?"** (header: `Density`)
+- **Short + microspeak (Recommended)** — a sentence or two, then compact nested detail ([microspeak.md](microspeak.md))
+- **Plain sentences only** — 1-4 short sentences, no nested lists
+- **Very dense** — mostly microspeak, minimal prose
+
+**4. "What's the topic or goal?"** (header: `Topic`)
+- Offer 2-3 likely topics from context (the current repo, recent files, what the user just mentioned), plus "Whole project overview". The user can type their own via Other.
+
+Save the answers in the tree file (`mode`, `flavor`, `notesMode`, `density`), then build the tree and take the first step. The user can change any of these later by just saying so.
+
 ## Before the first step: build the tree
 
 1. **Research the subject** with tools (files, code, docs) enough to map its main areas.
