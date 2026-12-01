@@ -81,12 +81,49 @@ Finished modules go into your inventory as tools. For one-line changes or throwa
 
 Full details are in [adventure-mode.md](adventure-mode.md).
 
+## Session mode (opt-in)
+
+Say "session mode" and every reply in the session takes this shape, not just explanations: coding, debugging, reviews, research. Each reply has a place line with progress, a 1-2 sentence lead, a dense body, and 2-4 real next steps as choices. The session's work becomes the tree, so `(seen)` markers, suggested next, and notes all apply. You can still type any request freely.
+
+Two flavors:
+
+- **plain** (default): no story, just the structure
+- **adventure**: the same work styled as a quest, per adventure mode
+
+```
+Auth fix > Change expiry   (2/3 objectives, 1 note)
+
+ACCESS_TTL changed 15m -> 1h and the new test passes, but one older test still assumes 15m.
+
+ACCESS_TTL changed 15m -> 1h
+	- auth/tokens.py:42
+	- New test test_access_ttl_one_hour passes
+
+1 old test fails
+	- tests/test_session.py::test_expiry_window hardcodes 900 seconds
+	- I have NOT changed it yet
+
+Where next?
+1. Suggested next: Update test_expiry_window to 1h
+2. Review the diff
+3. (seen) Back to Find expiry
+4. Note for later
+```
+
+Full details are in [session-mode.md](session-mode.md).
+
+## Dense, lossless content: microspeak
+
+When a step carries more than a few facts, and always in session mode, the facts come in microspeak: nested fragments with outcomes at the top and evidence underneath, every qualifier, number and "NOT" kept, no filler. A little plain text or narration can lead in. The rules are built in at [microspeak.md](microspeak.md), condensed from the standalone microspeak skill, whose fuller rules take over if it's installed.
+
 ## Files
 
 | File | What it holds |
 |---|---|
 | `SKILL.md` | The core walkthrough: tree file, steps, choices, notes, rules |
 | `adventure-mode.md` | Adventure mode and sub-quests, loaded only when asked for |
+| `session-mode.md` | Session mode: every reply choose-your-path, plain or adventure flavor |
+| `microspeak.md` | The built-in dense format for step content |
 
 ## License
 

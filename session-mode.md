@@ -1,0 +1,79 @@
+# Session mode (opt-in)
+
+Part of the text-adventure-walkthrough skill. Off by default. Turn it on only when the user asks ("session mode", "run everything like this", "make the whole session choose-your-path"). It applies the walkthrough's shape to **every reply in the session**, not just explanations: coding, debugging, reviews, research, planning, status updates.
+
+Two flavors, picked by the user (default `plain`):
+
+- **`plain`** — the walkthrough's style: a place line, dense content, choices. No story.
+- **`adventure`** — the same, styled as a text adventure, following [adventure-mode.md](adventure-mode.md) (quest, rooms, inventory, sub-quests).
+
+Switch flavors, or turn session mode off, whenever the user says so. Save the state in the tree file as `"mode": "session"`, `"flavor": "plain" | "adventure"`.
+
+## Every reply
+
+1. **Place line.** Where the work is, plus progress. `Auth fix > Find expiry > tokens.py   (2/3 objectives, 1 note)`
+2. **Lead.** 1-2 plain sentences: the bottom line of this turn. What happened, biggest blocker, anything the user must act on. In `adventure`, this is the short narration, still carrying the real news.
+3. **Dense body in microspeak** (see [microspeak.md](microspeak.md)): results, evidence, file paths, numbers, test output, open work. Every fact kept, no filler.
+4. **Choices.** 2-4 real next steps (AskUserQuestion, or a numbered list), with the walkthrough's markers: `Suggested next`, `(seen)`, `(partly seen)`, `(new)`, a way back, and "Note for later" when notes are deferred.
+
+Short replies stay short: a one-line answer still gets a place line and choices, but no forced body.
+
+## The work tree
+
+The session's work is the tree. Nodes are work areas and tasks instead of explanation topics:
+
+- Start by finding the goal (as in adventure-mode.md), then map the top levels: titles and scopes only.
+- Add nodes as work reveals them. Mark nodes `seen` when visited and `done` when finished.
+- `Suggested next` points at the step that moves the goal forward most, then at unseen areas.
+- Notes work as in SKILL.md: questions answered now, action notes deferred or done now per `notesMode`.
+
+## Still real
+
+- Everything outside the format stays as it is normally: verify before stating, show real tool output, get a clear yes before changes, follow the user's own instructions.
+- When the user types a free-form request, do it; the choices are a menu, not a cage.
+- When the format would hide something urgent or risky, say it plainly first.
+
+## Example, plain flavor
+
+```
+Auth fix > Change expiry   (2/3 objectives, 1 note)
+
+ACCESS_TTL changed 15m -> 1h and the new test passes, but one older test still assumes 15m.
+
+ACCESS_TTL changed 15m -> 1h
+	- auth/tokens.py:42
+	- New test test_access_ttl_one_hour passes
+
+1 old test fails
+	- tests/test_session.py::test_expiry_window
+		- Hardcodes 900 seconds
+	- I have NOT changed it yet
+
+Where next?
+1. Suggested next: Update test_expiry_window to 1h
+2. Review the diff
+3. (seen) Back to Find expiry
+4. Note for later
+```
+
+## Example, adventure flavor
+
+```
+== The Token Vault (auth/tokens.py) ==     Quest: Fix refresh expiry [2/3]
+
+The constant yields to your edit, ACCESS_TTL now reads 1h, and the new test glows green. But from the Session Hall, an old guardian still expects 15 minutes.
+
+You changed ACCESS_TTL 15m -> 1h
+	- auth/tokens.py:42
+	- test_access_ttl_one_hour passes
+
+Obstacle: 1 old test fails
+	- tests/test_session.py::test_expiry_window
+		- Hardcodes 900 seconds
+	- NOT changed yet
+
+> 1. Suggested: Enter the Session Hall, update test_expiry_window
+> 2. Inspect your changes (review the diff)
+> 3. (seen) Return to the Auth Gate
+> 4. Write in the quest log
+```

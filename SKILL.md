@@ -1,6 +1,6 @@
 ---
 name: text-adventure-walkthrough
-description: Walk the user through a complex explanation, system, codebase, design or decision as an interactive, choose-your-path tour, like an old-school text adventure. Builds a JSON topic tree first, tracks what was seen ("(seen)" markers like game dialogue trees), suggests the next unexplored topic, and can collect the user's notes during the tour to act on only when it ends. Optional adventure mode turns a whole work session into a real, game-styled quest toward the user's goal. Use when the user says "walk me through", "explain X interactively", "help me navigate this system", "give me a tour of", "I'm lost, start simple", or names text-adventure-walkthrough.
+description: Walk the user through a complex explanation, system, codebase, design or decision as an interactive, choose-your-path tour, like an old-school text adventure. Builds a JSON topic tree first, tracks what was seen ("(seen)" markers like game dialogue trees), suggests the next unexplored topic, and can collect the user's notes during the tour to act on only when it ends. Optional adventure mode turns a whole work session into a real, game-styled quest toward the user's goal; optional session mode makes every reply (coding, debugging, anything) choose-your-path, in plain or adventure flavor, with dense microspeak content. Use when the user says "walk me through", "explain X interactively", "help me navigate this system", "give me a tour of", "I'm lost, start simple", or names text-adventure-walkthrough.
 user-invocable: true
 ---
 
@@ -93,6 +93,14 @@ Leave `open` notes in the file so a resumed tour can pick them up.
 ## Adventure mode (opt-in)
 
 Off by default. When the user asks for it ("adventure mode", "make it a real text adventure", "style it like a game"), read [adventure-mode.md](adventure-mode.md) and follow it. It turns the whole work session into a game-styled quest toward the user's real goal, with sub-quests that each produce a deep, reusable, tested and documented module.
+
+## Session mode (opt-in)
+
+Off by default. When the user asks for it ("session mode", "run everything like this", "make the whole session choose-your-path"), read [session-mode.md](session-mode.md) and follow it. Every reply in the session, not just explanations, then takes this shape: place line, short lead, dense body, choices. Flavor `plain` (default) or `adventure`.
+
+## Dense content: microspeak
+
+When a step carries more than a few facts (always in session mode), deliver them in microspeak, following [microspeak.md](microspeak.md): nested fragments, outcomes at the top, every fact kept, no filler. A sentence or two of plain text, or adventure narration, can lead in.
 
 ## Rules
 
