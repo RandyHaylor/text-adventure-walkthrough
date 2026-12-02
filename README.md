@@ -70,6 +70,7 @@ The file also records where you've been, so a tour can be stopped and resumed la
 - "Back up" goes to the parent topic, "Previous" to where you just were, "Top level" to the start.
 - There's always a **Suggested next** choice pointing at the nearest unseen topic. Keep picking it and you'll cover everything without planning a route.
 - If you're confused, it re-explains in simpler words before moving on.
+- Closing a choice dialog just means you want to type something; the tour and note-taking carry on. Only saying you're done ends it.
 - Facts are checked with tools before they're stated; anything unverified is called out.
 - Works without a multiple-choice tool too: it falls back to a numbered list.
 

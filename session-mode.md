@@ -49,6 +49,7 @@ Rule of thumb: if a reply would need more than about 3 headers or a screenful of
 
 - Everything outside the format stays as it is normally: verify before stating, show real tool output, get a clear yes before changes, follow the user's own instructions.
 - When the user types a free-form request, do it; the choices are a menu, not a cage.
+- A closed or dismissed choice dialog never ends session mode (see the rules in SKILL.md). Wait for the user's typed message and stay in the mode.
 - When the format would hide something urgent or risky, say it plainly first.
 
 ## Example, plain flavor

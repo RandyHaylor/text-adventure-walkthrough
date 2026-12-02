@@ -167,7 +167,9 @@ At density `short` (and in session mode), facts come in microspeak following [mi
 - **Use plain words.** Avoid jargon. If a term is unavoidable, define it in a few words the first time you use it. Never invent your own labels for things.
 - **Verify before you state.** Check facts against the real files, code, docs or sources with tools before you say them. If something isn't verified, say so plainly. Correct any earlier step that turns out to be wrong, as soon as you find out, and fix the node's summary in the tree.
 - **Follow the user's lead.** When the user asks something off the path, answer it and branch from there. The tour is a map, not a script.
-- **Let the user leave any time.** Stop as soon as the user wants to. Don't summarize the whole tour unless asked, but in defer mode always show the open notes before stopping.
+- **Closing a choice dialog never ends the mode.** If the user closes, dismisses, cancels or skips a choice dialog, they almost always want to type something instead: a note, a question, a correction. Stay in the walkthrough (or session/adventure mode) with the same tree, notes mode and settings. Don't re-show the choices, act, or summarize; wait for their message and treat it as input to the tour (a question to answer, or a note to save per `notesMode`). If anything is said at all, a short "Still in the walkthrough, go ahead" is enough.
+- **Only explicit words end it.** The mode ends only when the user clearly says so ("end the tour", "stop the walkthrough", "exit session mode", or picks an end option). Silence, a closed dialog, or an off-topic message is not leaving.
+- **Let the user leave any time.** Stop as soon as the user says they want to. Don't summarize the whole tour unless asked, but in defer mode always show the open notes before stopping.
 - **Don't decide for the user.** If the walkthrough surfaces a decision, present it as a choice. Don't act on it without a clear yes.
 
 ## Without a choice tool
