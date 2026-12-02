@@ -109,7 +109,7 @@ Field rules:
 
 1. **Say a little,** sized by `density`:
    - `plain`: 1-4 short sentences, no nested lists.
-   - `short` (default): 1-2 sentences, then a few lines of microspeak if there are facts to carry.
+   - `short` (default): alternate a brief plain sentence with a dense microspeak block under it, once per part of the answer. The sentence says what this part is about or what it means; the block carries the facts. Repeat for the next part. No paragraph prose: if a sentence is turning into a list of facts, those facts belong in the block.
    - `dense`: a one-sentence lead, then mostly microspeak.
    You may use one tiny diagram, table or example instead. Never write a wall of text, and never cover a whole topic in one turn.
 2. **Give a sense of place**, such as "Overview > Tokens > Refresh", plus progress as `(7 seen / 18 mapped)`. The tree grows as you go, so this counts what's mapped so far, not a fixed total. Don't role-play, and don't use gimmicky narration (unless adventure mode is on; see below).
@@ -186,10 +186,21 @@ Where next?
 
 ## Example step
 
+Density `short`, the default shape: a sentence, its dense block, a sentence, its dense block.
+
 ```
 Overview   (1 seen / 4 mapped)
 
-The app is three parts: a web page, a server that does the work, and a database.
+The app is three parts that talk over HTTP.
+- Web page - React, in web/
+- Server - does the work
+	- Python, api/
+	- Owns all business rules
+- Database - Postgres, accessed only by the server
+
+Most changes land in the server.
+- 70% of recent commits touch api/
+- Web page is mostly display
 
 Where next?
 1. Suggested next: The server (unseen)

@@ -7,8 +7,10 @@ Ask "walk me through this" without it and you tend to get a wall of text. With i
 ```
 Overview > Tokens > Refresh   (7 seen / 18 mapped, 2 notes)
 
-Refresh tokens live 30 days and are swapped for a new access token
-whenever the old one expires (auth/tokens.py:42).
+Expired access tokens are swapped using a long-lived refresh token.
+- Refresh token lives 30 days
+- Swap happens in refresh(), auth/tokens.py:42
+	- Old refresh token revoked on use
 
 Where next?
 1. Suggested next: Sessions (sibling, unseen)
@@ -61,7 +63,7 @@ The file also records where you've been, so a tour can be stopped and resumed la
 
 ### Short steps, real choices
 
-- Each step is short: 1-4 plain sentences, or a sentence or two plus compact detail, depending on the density you picked.
+- Each step is short. By default it alternates a brief plain sentence with a dense block of detail under it, once per part; you can pick plain sentences only, or very dense.
 - Every step ends with 2-4 choices, always including a way back.
 - Topics you've visited are marked `(seen)`, half-explored ones `(partly seen)`, and topics added mid-tour `(new)`, like dialogue options in a game.
 - A progress line shows how much you've covered, as topics seen out of topics mapped so far (the map grows as you explore).
@@ -121,15 +123,13 @@ Two flavors:
 ```
 Auth fix > Change expiry   (2/3 objectives, 1 note)
 
-ACCESS_TTL changed 15m -> 1h and the new test passes, but one older test still assumes 15m.
+The expiry change is in and its test passes.
+- ACCESS_TTL 15m -> 1h, auth/tokens.py:42
+- test_access_ttl_one_hour passes
 
-ACCESS_TTL changed 15m -> 1h
-	- auth/tokens.py:42
-	- New test test_access_ttl_one_hour passes
-
-1 old test fails
-	- tests/test_session.py::test_expiry_window hardcodes 900 seconds
-	- I have NOT changed it yet
+One older test still assumes 15 minutes.
+- tests/test_session.py::test_expiry_window fails, hardcodes 900 seconds
+- I have NOT changed it yet
 
 Where next?
 1. Suggested next: Update test_expiry_window to 1h

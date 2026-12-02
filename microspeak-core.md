@@ -16,6 +16,11 @@ Another outcome
 	- Detail
 ```
 
+In this skill (density `short`)
+	- Brief plain sentence per part, dense block under it, repeat
+	- The sentence frames; the block carries every fact
+	- A sentence growing into a fact list -> move the facts into the block
+
 Shape
 	- Destination's list and heading syntax; plain default is tab + "-" per depth
 	- Base items at column 0, each a phrase clear on its own

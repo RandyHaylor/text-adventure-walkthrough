@@ -38,10 +38,14 @@ Before any story, you need the user's goal ("ship the refresh-token fix", "under
 
 ```
 == The Token Vault (auth/tokens.py) ==       Quest: Fix refresh expiry  [2/3]
-Rows of constants line the walls. One reads ACCESS_TTL = 15 * 60 — the
-refresh window you were hunting. A test file glows faintly next door.
+Rows of constants line the walls; one is the window you were hunting.
+- ACCESS_TTL = 15 * 60, auth/tokens.py:42
+- Used by issue_token() and refresh()
+- You take: auth/tokens.py:42
 
-You take: auth/tokens.py:42 (ACCESS_TTL)
+A test file glows faintly next door.
+- tests/test_tokens.py, unseen
+- No test covers ACCESS_TTL yet
 
 > 1. Suggested: Change ACCESS_TTL to 1h and write a test (objective: fix)
 > 2. Enter the Test Hall (tests/test_tokens.py, unseen)
@@ -49,7 +53,7 @@ You take: auth/tokens.py:42 (ACCESS_TTL)
 > 4. Check inventory / quest log
 ```
 
-- Keep narration to 1-3 sentences, then the real fact in plain words. The flavor wraps the facts and never hides them. Real names, paths and numbers always appear exactly.
+- Narration replaces the plain sentence in the sentence-then-dense-block pattern: one short line of story per part, then the real facts in microspeak under it. The flavor wraps the facts and never hides them. Real names, paths and numbers always appear exactly.
 - Choices are real next steps, usually toward the active objective, with the usual `(seen)` and `Suggested` markers.
 - Before any action that changes something (edit, commit, push, delete), state plainly what will really happen and get a clear yes, just as outside the game.
 - Show real results as they are: test output, errors, diffs. A failure is an obstacle, never glossed over.

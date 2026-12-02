@@ -21,7 +21,7 @@ Choices on every turn would break long, multi-step work (edit-test loops, refact
 
 1. **Place line.** Where the work is, plus progress. `Auth fix > Find expiry > tokens.py   (2/3 objectives, 1 note)`
 2. **Lead.** 1-2 plain sentences: the bottom line of this turn. What happened, biggest blocker, anything the user must act on. In `adventure`, this is the short narration, still carrying the real news.
-3. **Dense body in microspeak** (see [microspeak-core.md](microspeak-core.md); full [microspeak.md](microspeak.md) at density `dense`): results, evidence, file paths, numbers, test output, open work. Every fact kept, no filler.
+3. **Body: sentence, dense block, repeat** (see [microspeak-core.md](microspeak-core.md); full [microspeak.md](microspeak.md) at density `dense`). For each part of the turn (what changed, what failed, what's next), one brief plain sentence, then a microspeak block with the facts: results, evidence, file paths, numbers, test output, open work. Every fact kept, no filler, no paragraphs.
 4. **Choices.** 2-4 real next steps (the harness's choice tool, or a numbered list; see "Presenting choices" in SKILL.md), with the walkthrough's markers: `Suggested next`, `(seen)`, `(partly seen)`, `(new)`, a way back, and "Note for later" when notes are deferred.
 
 Short replies stay short: a one-line answer still gets a place line and choices, but no forced body.
@@ -56,16 +56,14 @@ Rule of thumb: if a reply would need more than about 3 headers or a screenful of
 ```
 Auth fix > Change expiry   (2/3 objectives, 1 note)
 
-ACCESS_TTL changed 15m -> 1h and the new test passes, but one older test still assumes 15m.
+The expiry change is in and its test passes.
+- ACCESS_TTL 15m -> 1h, auth/tokens.py:42
+- test_access_ttl_one_hour passes
 
-ACCESS_TTL changed 15m -> 1h
-	- auth/tokens.py:42
-	- New test test_access_ttl_one_hour passes
-
-1 old test fails
-	- tests/test_session.py::test_expiry_window
-		- Hardcodes 900 seconds
-	- I have NOT changed it yet
+One older test still assumes 15 minutes.
+- tests/test_session.py::test_expiry_window fails
+	- Hardcodes 900 seconds
+- I have NOT changed it yet
 
 Where next?
 1. Suggested next: Update test_expiry_window to 1h
@@ -79,16 +77,14 @@ Where next?
 ```
 == The Token Vault (auth/tokens.py) ==     Quest: Fix refresh expiry [2/3]
 
-The constant yields to your edit, ACCESS_TTL now reads 1h, and the new test glows green. But from the Session Hall, an old guardian still expects 15 minutes.
+The constant yields to your edit, and the new test glows green.
+- ACCESS_TTL 15m -> 1h, auth/tokens.py:42
+- test_access_ttl_one_hour passes
 
-You changed ACCESS_TTL 15m -> 1h
-	- auth/tokens.py:42
-	- test_access_ttl_one_hour passes
-
-Obstacle: 1 old test fails
-	- tests/test_session.py::test_expiry_window
-		- Hardcodes 900 seconds
-	- NOT changed yet
+From the Session Hall, an old guardian still expects 15 minutes.
+- Obstacle: tests/test_session.py::test_expiry_window fails
+	- Hardcodes 900 seconds
+- NOT changed yet
 
 > 1. Suggested: Enter the Session Hall, update test_expiry_window
 > 2. Inspect your changes (review the diff)
